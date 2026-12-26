@@ -48,7 +48,8 @@ also work when invoked by absolute path from an unrelated working directory.
   run metrics, then averages fits within each system before taking paired
   differences. It also checks the inputs to Figures 3 and 5, recalculates the
   Lorenz contrasts from trajectory summaries and checks the MoCap differences
-  and alignment record structure. It does not retrain or derive new Jacobians
+  and alignment relations. It also summarizes the recorded derivative and
+  parameter checks. It does not retrain or derive new Jacobians
   from the archived networks.
 - `tests`: exercises the audit, model implementations and portable entry, including
   native comparator parity, chain decomposition, finite differences, frozen

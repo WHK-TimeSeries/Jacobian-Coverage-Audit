@@ -207,7 +207,7 @@
     },
     {
       "path": "code/paper-data/docs/phase9_audit_validation_v1/PHASE9_AUDIT_VALIDATION_PREREGISTRATION.md",
-      "publication_sha256": "b5cb6879a880fc0851bd515699ece74589abb5c00d1ff3447aba43093e956055"
+      "publication_sha256": "58f7fa08820cdf41c120a9bbc38ae8a504a2e8eee4677ba27711c7064f4acf9c"
     },
     {
       "path": "code/paper-data/docs/phase9_audit_validation_v1/STAGEA_GATE_DECISION_LOCK.json",
@@ -591,7 +591,7 @@
     },
     {
       "path": "REPRODUCE.md",
-      "publication_sha256": "d9e3eaef2d65dd41a319aa7ed6e3cae574fe766fc8bee69ab48faa2a8c7662bb"
+      "publication_sha256": "f7c07bf943ec29da29a87b2bf367c6a0d2984896ca6b8f713dbb840fdef69008"
     },
     {
       "path": "reproduce.py",
@@ -623,7 +623,7 @@
     },
     {
       "path": "SCORING_PROTOCOL.md",
-      "publication_sha256": "f5070a5e20a523534862f49e95330b3d21c108a1185688a2370a68a84511e598"
+      "publication_sha256": "8805193b672004425d69f56a7109321fcc6c5c2a9242e1f11f2fb7f47c404a01"
     },
     {
       "path": "source_data/continuations/alignment_checks.csv",

@@ -111,7 +111,9 @@ numerical verification over all possible inputs.
   gradient mass outside the nominal time window, not cross-variable leakage.
   The derivative comparisons do not validate legacy graph performance.
 - Figure 4 / Table E.2: `manuscript_figures/Figure_4/data/`.
-  Two training replicates are averaged per unit. Four-NetSim median Pearson
+  Two training replicates are averaged per unit. The four NetSim subjects
+  were held out from Stage A. The two MoCap segments were reused with new
+  training seeds. Four-NetSim median Pearson
   values are 0.431/0.769 (Mamba/TCN); six-unit medians, including the two MoCap
   segments, are 0.480/0.779. Frozen gates use their original six-unit scope.
   Identical predictor tensors were paired between the two auxiliary models;

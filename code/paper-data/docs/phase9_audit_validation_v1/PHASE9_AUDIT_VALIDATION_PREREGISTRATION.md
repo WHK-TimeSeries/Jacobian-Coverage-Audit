@@ -1,6 +1,6 @@
 # NetSim and MoCap study design
 
-Scientific specification extracted from the prospective protocol. Stage A uses the first six units and three fits per architecture. Stage B uses six separate units and two fits per architecture. Selection, measurements and decision thresholds follow the original design.
+Stage A evaluated four NetSim subjects and two MoCap segments, with three fits per method and unit. Stage B used four different NetSim subjects and the same two MoCap segments, with two new fits per method and unit. The MoCap comparison therefore tests repeatability across fits, not transfer to new movements. The design and decision thresholds below follow the prospective protocol.
 
 ## Frozen data units
 
@@ -10,13 +10,13 @@ identifiers 0--47 were sorted by:
 
 the deterministic digest of `phase9-audit-formal-v1|netsim-subject|<integer_id>` computed by the included subject-selection code.
 
-The first four are Stage A subjects 19, 8, 44, and 3. The next four are sealed
+The first four are Stage A subjects 19, 8, 44, and 3. The next four are
 Stage B subjects 16, 0, 30, and 10. Exact selection and file hashes are in
 `PHASE9_AUDIT_SEED_SUBJECT_FREEZE.json`.
 
 MoCap uses:
 
-- run angles `[728, 1228)`, separated from development `[0, 600)`;
+- run angles `[728, 1228)`, distinct from the earlier exploratory segment `[0, 600)`;
 - salsa angles `[3000, 3500)`, separated from development `[1000, 1600)`.
 
 Each frozen segment is normalized by per-variable mean and standard deviation
