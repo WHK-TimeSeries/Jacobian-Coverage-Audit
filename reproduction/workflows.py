@@ -26,7 +26,7 @@ def environment(device: str) -> dict:
 
 def run_case(x, graph, cfg, config, seeds, method, iterations, output, device,
              *, reseed_after_initialization=True):
-    """Reuse frozen predictor/trainer/evaluator APIs; only write reviewer metadata."""
+    """Reuse frozen predictor/trainer/evaluator APIs; write outputs separately."""
     import numpy as np
     import torch
     from phase8_coverage import fixed_target_concat_interventions

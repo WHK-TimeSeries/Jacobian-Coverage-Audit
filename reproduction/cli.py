@@ -16,7 +16,7 @@ from .integrity import bootstrap, new_output, sha256, verify_archive, write_json
 def figures(root: Path, output: Path) -> dict:
     rendered = []
     for source in sorted((root / "manuscript_figures").iterdir()):
-        script = source / "scripts/plot_figure.py"
+        script = source / "plot.py"
         if not script.is_file():
             continue
         copied = output / source.name
@@ -27,7 +27,7 @@ def figures(root: Path, output: Path) -> dict:
         for path in files.values():
             if path.exists():
                 path.unlink()
-        result = subprocess.run([sys.executable, "-B", str(copied / "scripts/plot_figure.py")],
+        result = subprocess.run([sys.executable, "-B", str(copied / "plot.py")],
                                 cwd=output, text=True, capture_output=True)
         (copied / "plot.log").write_text(result.stdout + result.stderr, encoding="utf-8")
         if result.returncode:
@@ -46,7 +46,7 @@ def figures(root: Path, output: Path) -> dict:
                          "png_shape": list(pixels.shape), "data_unchanged": True})
     if len(rendered) != 4:
         raise ValueError(f"Expected four numerical figures, found {len(rendered)}")
-    return {"passed": True, "figures": rendered, "conceptual_figure_1": "preserved; no numerical regeneration"}
+    return {"passed": True, "figures": rendered, "conceptual_figures_1_and_2": "preserved; no numerical regeneration"}
 
 
 def tables(root: Path, output: Path) -> dict:
@@ -74,6 +74,8 @@ def tests(root: Path, output: Path) -> dict:
     torch.set_num_threads(1)
     paths = [root / "code/tests/test_phase9_audit_generalization.py",
              root / "code/tests/test_phase9_lorenz_901_confirmation.py",
+             root / "code/tests/test_jacobian_coverage_audit.py",
+             root / "code/tests/test_continuations.py",
              root / "reproduction/test_portable.py"]
     result = pytest.main([*map(str, paths), "-q", "-p", "no:cacheprovider",
                           "--basetemp", str(output / "pytest-temp"),
@@ -89,11 +91,14 @@ def tests(root: Path, output: Path) -> dict:
 def main(root: Path) -> int:
     parser = argparse.ArgumentParser(description="Independent supplementary-code reproduction (no Git required)")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("verify", "tests", "example", "figures", "tables", "experiment", "prepare-netsim"):
+    for name in ("verify", "tests", "example", "figures", "tables", "results", "refit", "experiment", "prepare-netsim"):
         command = sub.add_parser(name)
         command.add_argument("--output", type=Path, required=True, help="New directory outside the archive")
         if name == "prepare-netsim":
             command.add_argument("--source", type=Path, required=True, help="Downloaded NetSim sim3.mat")
+        if name == "refit":
+            command.add_argument("--task", required=True, help="One task from design.csv (CUDA)")
+            command.set_defaults(device="cuda")
         if name == "experiment":
             command.add_argument("--protocol", choices=("lorenz", "stageb"), required=True)
             command.add_argument("--execute", action="store_true", help="Opt in to expensive independent training")
@@ -121,6 +126,12 @@ def main(root: Path) -> int:
                 elif args.command == "example":
                     from .workflows import smoke
                     result = smoke(root, output)
+                elif args.command == "results":
+                    from experiments.continuations.analysis import reproduce
+                    result = reproduce(root, output)
+                elif args.command == "refit":
+                    from experiments.continuations.training import fit_one
+                    result = fit_one(root / "source_data/continuations", output, args.task)
                 elif args.command == "experiment":
                     from .workflows import experiment
                     result = experiment(root, output, args)

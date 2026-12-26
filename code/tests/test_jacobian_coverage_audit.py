@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +20,10 @@ from jacobian_coverage_audit import (  # noqa: E402
     HORIZON_TRUNCATED,
     PARTIALLY_COVERED,
     SCHEMA_VERSION,
+    UNASSESSED,
+    AlignmentEvidence,
+    alignment_relation,
+    build_legacy_audit_profile,
     AuditReport,
     CoverageDeclaration,
     PredictiveRoute,
@@ -66,12 +71,43 @@ def concat_declaration() -> CoverageDeclaration:
 
 
 def test_profile_keeps_completeness_alignment_coordinate_and_horizon_separate():
-    profile = build_audit_profile(concat_declaration())
+    d = concat_declaration()
+    assert build_audit_profile(d).score_penalty_alignment == UNASSESSED
+    assert build_legacy_audit_profile(d).score_penalty_alignment == COVERED
+    profile = build_audit_profile(
+        d, AlignmentEvidence(("x",), ("x",), ("raw_x",), ("raw_x",), (1,), (1,), 0.0, 0.0)
+    )
     assert profile.score_route_completeness == PARTIALLY_COVERED
     assert profile.penalty_route_completeness == PARTIALLY_COVERED
     assert profile.score_penalty_alignment == COVERED
     assert profile.coordinate_validity == COORDINATE_AMBIGUOUS
     assert profile.horizon_validity == HORIZON_TRUNCATED
+
+
+def test_alignment_requires_checkable_support_not_free_text():
+    d = replace(concat_declaration(), score_variables=("a", "b"), penalty_variables=("a", "b"))
+    e = AlignmentEvidence(("a", "b"), ("a", "b"), ("raw_x",), ("raw_x",), (1,), (1,), 0, 0)
+    conflict = replace(d, score_penalty_horizon_relation="conflict: lag 3 not penalized")
+    assert build_audit_profile(conflict).score_penalty_alignment == UNASSESSED
+    assert alignment_relation(d, e) == "EQUAL"
+    assert alignment_relation(d, replace(e, penalty_lags=())) == UNASSESSED
+    for changes in (
+        dict(penalty_columns=("b", "a")),
+        dict(score_routes=("aux_c",)),
+        dict(penalty_routes=("raw_x", "aux_c")),
+        dict(penalty_lags=(1, 3)),
+        dict(penalty_lags=(1, 2)),
+        dict(score_lags=(2,)),
+        dict(chain_max_error=1.1e-6),
+        dict(penalty_max_error=2e-5),
+        dict(penalty_lags=(1, 1)),
+    ):
+        assert alignment_relation(d, replace(e, **changes)) == "MISMATCH"
+    sup = replace(e, penalty_lags=tuple(range(1, 129)), declared_penalty_superset=True)
+    assert alignment_relation(d, sup) == "PENALTY_SUPERSET"
+    assert alignment_relation(replace(d, attribution_horizon=127), sup) == "MISMATCH"
+    with pytest.raises(ValueError):
+        alignment_relation(d, replace(e, penalty_max_error=float("nan")))
 
 
 def test_explicit_penalty_exemption_requires_reason():
@@ -95,10 +131,12 @@ def test_route_chain_rule_matches_autograd_double_precision():
         return torch.stack((raw[0] ** 2 + raw[1], raw[0] - 0.5 * raw[1] ** 2))
 
     def predictor(raw, condition):
-        return torch.stack((
-            1.2 * raw[0] - 0.3 * raw[1] + condition[0] * condition[1],
-            raw[1] + torch.sin(condition[0]),
-        ))
+        return torch.stack(
+            (
+                1.2 * raw[0] - 0.3 * raw[1] + condition[0] * condition[1],
+                raw[1] + torch.sin(condition[0]),
+            )
+        )
 
     c = auxiliary(x)
     total = torch.autograd.functional.jacobian(lambda raw: predictor(raw, auxiliary(raw)), x)

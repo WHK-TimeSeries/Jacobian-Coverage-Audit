@@ -46,8 +46,7 @@ def verify_archive(root: Path) -> dict:
     release = json.loads((root / "RELEASE.json").read_text(encoding="utf-8-sig"))
     return {"passed": True, "integrity_mode": "archive_sha256_manifest",
             "files_verified": len(entries), "source_manifest_sha256": sha256(manifest),
-            "research_snapshot_commit": release["research_snapshot_commit"],
-            "packaging_commit": release["packaging_commit"],
+            "release_name": release["release_name"],
             "git_required": False, "formal_release_authorization": False}
 
 

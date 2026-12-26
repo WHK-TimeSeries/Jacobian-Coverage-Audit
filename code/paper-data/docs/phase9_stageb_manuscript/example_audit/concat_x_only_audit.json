@@ -1,9 +1,11 @@
 {
+  "alignment_evidence": null,
+  "alignment_relation": "UNASSESSED",
   "audit_profile": {
     "coordinate_validity": "COVERED",
     "horizon_validity": "HORIZON-TRUNCATED",
     "penalty_route_completeness": "PARTIALLY COVERED",
-    "score_penalty_alignment": "COVERED",
+    "score_penalty_alignment": "UNASSESSED",
     "score_route_completeness": "PARTIALLY COVERED"
   },
   "coverage_declaration": {
@@ -56,7 +58,7 @@
     "generator": "generate_example.py",
     "scope": "non-evidentiary documentation fixture"
   },
-  "schema_version": "jacobian-coverage-audit/1.0",
+  "schema_version": "jacobian-coverage-audit/1.1",
   "score_object_files": {
     "partial_nominal": "partial_nominal_example.npy",
     "total_nominal": "total_nominal_example.npy"

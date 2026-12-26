@@ -1,4 +1,4 @@
-Curated code snapshot:
+Original comparison code snapshot:
 33356a2acfbf71dce6ef8c734a871acd4534fd36
 
 Phase 8 bounded repair/trade-off source:
@@ -16,11 +16,7 @@ Lorenz-96 formal execution release:
 These hashes identify scientific provenance states. They are not external
 repository links.
 
-Portable packaging revision:
-See RELEASE.json for the packaging commit and research snapshot commit.
-The portable entry validates archive checksum rather than requiring the
-original Git worktree or pretending to hold an original formal release token.
-
-Vendored JRNGC metric snapshot:
-974f242f21f055f7b9b535664c7c4f7a8d821994
-See third_party/JRNGC/PROVENANCE.md and LICENSE for exact files and attribution.
+The supplied analysis extends the original comparisons to held-out VAR
+segments. RELEASE.json describes its scope. CHECKSUMS.txt identifies each
+file, including the data arrays and third-party modules. External study
+identifiers do not require checking out a source repository.

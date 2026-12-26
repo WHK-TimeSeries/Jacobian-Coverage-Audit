@@ -80,7 +80,7 @@ Implementation:
 
 Schema:
 
-`jacobian-coverage-audit/1.0`
+`jacobian-coverage-audit/1.1`
 
 Required declaration:
 
@@ -112,6 +112,11 @@ Allowed labels:
 
 The labels are diagnostic and are never collapsed into a causal-validity
 certificate.
+
+The alignment check uses the ordered source columns, route identifiers, lag
+indices and derivative residuals in `AlignmentEvidence`. Without these
+measurements the alignment is UNASSESSED. Matching score and penalty
+support does not ensure that either one includes every predictive route.
 
 Required machine-readable outputs:
 

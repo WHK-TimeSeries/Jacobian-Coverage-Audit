@@ -33,6 +33,7 @@ also work when invoked by absolute path from an unrelated working directory.
 
 ```powershell
 ../kbs-cpu/Scripts/python.exe -B reproduce.py verify --output ../kbs-out-verify
+../kbs-cpu/Scripts/python.exe -B reproduce.py results --output ../kbs-out-results
 ../kbs-cpu/Scripts/python.exe -B reproduce.py tests --output ../kbs-out-tests
 ../kbs-cpu/Scripts/python.exe -B reproduce.py example --output ../kbs-out-example
 ../kbs-cpu/Scripts/python.exe -B reproduce.py tables --output ../kbs-out-tables
@@ -42,7 +43,14 @@ also work when invoked by absolute path from an unrelated working directory.
 
 - `verify`: checks the distributed files, required dependencies, and unexpected
   Python modules. A changed/missing source file is a hard failure.
-- `tests`: runs the supplied Phase 9 suites and portable-entry tests, including
+- `results`: regenerates the VAR histories with the recorded coefficients and
+  random innovations. It checks the training and test targets, recomputes the
+  run metrics, then averages fits within each system before taking paired
+  differences. It also checks the inputs to Figures 3 and 5, recalculates the
+  Lorenz contrasts from trajectory summaries and checks the MoCap differences
+  and alignment record structure. It does not retrain or derive new Jacobians
+  from the archived networks.
+- `tests`: exercises the audit, model implementations and portable entry, including
   native comparator parity, chain decomposition, finite differences, frozen
   matrix validation, and checkpoint-selection parity. JUnit XML is saved.
 - `example`: trains baseline, Mamba-concat, and TCN-concat on a small synthetic
@@ -81,11 +89,7 @@ is checked separately from byte-for-byte PDF identity.
 
 ## 4. Optional, expensive independent training
 
-The portable runner reuses the frozen model, generator/data loader, training
-function, checkpoint-selection rule, intervention functions, and Jacobian
-evaluators. It does NOT forge the original release approval or weaken the
-original formal entry points. New outputs are always labelled
-`formal_result=false` and `independent_reproduction_not_original_formal_result`.
+The Lorenz and NetSim/MoCap workflows use the model, data loader, training and checkpoint-selection rules in the supplied code. New outputs are independent runs.
 
 After inspecting a saved plan, execute one selected, 1-based matrix row:
 
@@ -95,8 +99,7 @@ After inspecting a saved plan, execute one selected, 1-based matrix row:
 ```
 
 These commands have NO reduced-budget default: they use the frozen row's
-training budget and checkpoint policy, and can be slow on CPU. They were
-dry-validated but NOT run as full experiments during this packaging task.
+training budget and checkpoint policy, and can be slow on CPU. Use the plan to check data and computing requirements first.
 Repeat with new output directories for the other matrix rows as needed.
 Stage B requires the exact external NPZ files described in
 `THIRD_PARTY_DATA.md`; hashes are checked before loading arrays. A CUDA rerun
@@ -104,17 +107,37 @@ requires a separately prepared environment consistent with the captured
 formal stack and explicit `--device cuda`; no silent CPU/GPU fallback exists.
 The CPU lock must not be used as a CUDA environment.
 
-## 5. Historical pipelines and limits
+## 5. VAR continuations and individual fits
 
-The scientific computation in `code/` is retained from the research snapshot
-in `PROVENANCE_COMMITS.txt`. Publication docstrings and source documentation
-may differ. `PUBLICATION_SOURCE_MAP.json` records both file fingerprints;
-frozen model configurations, matrices and numerical source tables are unchanged.
-Original Phase 8/9 formal release entry points,
-including their Git/token guards, remain archival execution records. The
-portable entry covers the current Stage B/Lorenz audit workflows; it is not
-a replacement formal launcher for every historical Phase 8 repair experiment.
-The repair figures/tables can be regenerated from their included frozen data.
-Original checkpoints, full run trees, and third-party datasets are not in
-this review ZIP. Full historical retraining and all-platform/GPU validation
-are outside this code-packaging acceptance check.
+Run `results` for the published measurements. The output contains a table of
+run metrics, one row per paired system and metric, a summary table, and the
+Lorenz contrasts. The packaged VAR coefficients are used for reconstruction:
+single-precision eigenvalue calculations for the VAR(1) generator can differ
+between numerical libraries. The program reports the native coefficient
+difference separately, requires identical edge support, and checks that the
+reconstructed targets equal the stored float32 targets. Recalculated scalar
+metrics are compared with an absolute tolerance of 1e-12. See the
+[data dictionary](source_data/continuations/README.md) for direction counts.
+
+For **new training**, use a CUDA-enabled environment with the recorded
+dependencies, including PyTorch and tqdm. Do not install the CPU wheel into
+that environment. Select one task from `source_data/continuations/design.csv`,
+for example:
+
+```powershell
+python -B reproduce.py refit --task G1-matched-1 --output ../new-matched-fit
+```
+
+The command fits the selected method on its prefix, then evaluates the
+training and continuation time points. It writes a new `observations.npz` and
+reports metrics in `validation.json`. A row marked `reuse` indicates how
+the published analysis used a previously fitted predictor; `refit` instead
+trains that model from its design. The supplied arrays, not a new fit, are
+the reference for the published scores. CUDA training is separate from the
+CPU checks and can be costly.
+
+The [JRNGC dependency](third_party/JRNGC/PROVENANCE.md) is included. External
+recordings and original model weights are not distributed. For tables based
+on previously aggregated studies, the supplied reconstruction starts at the
+recorded level of aggregation. See [scoring conventions](SCORING_PROTOCOL.md)
+and [external data](THIRD_PARTY_DATA.md).

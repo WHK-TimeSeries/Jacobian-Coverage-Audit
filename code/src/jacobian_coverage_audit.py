@@ -17,7 +17,7 @@ from typing import Dict, Iterable, Mapping, Optional, Sequence, Tuple
 import numpy as np
 
 
-SCHEMA_VERSION = "jacobian-coverage-audit/1.0"
+SCHEMA_VERSION = "jacobian-coverage-audit/1.1"
 
 COVERED = "COVERED"
 PARTIALLY_COVERED = "PARTIALLY COVERED"
@@ -25,13 +25,15 @@ COORDINATE_AMBIGUOUS = "COORDINATE-AMBIGUOUS"
 HORIZON_TRUNCATED = "HORIZON-TRUNCATED"
 UNASSESSED = "UNASSESSED"
 
-AUDIT_LABELS = frozenset({
-    COVERED,
-    PARTIALLY_COVERED,
-    COORDINATE_AMBIGUOUS,
-    HORIZON_TRUNCATED,
-    UNASSESSED,
-})
+AUDIT_LABELS = frozenset(
+    {
+        COVERED,
+        PARTIALLY_COVERED,
+        COORDINATE_AMBIGUOUS,
+        HORIZON_TRUNCATED,
+        UNASSESSED,
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -117,6 +119,78 @@ class AuditProfile:
 
 
 @dataclass(frozen=True)
+class AlignmentEvidence:
+    """Ordered raw axes and measured lag sets, independent of display strings.
+
+    A route is a pathway to the predictor, not an individual neuron. A
+    zero derivative on one sample is not proof that a route does not exist.
+    """
+
+    score_columns: Tuple[str, ...]
+    penalty_columns: Tuple[str, ...]
+    score_routes: Tuple[str, ...]
+    penalty_routes: Tuple[str, ...]
+    score_lags: Tuple[int, ...]
+    penalty_lags: Tuple[int, ...]
+    chain_max_error: float
+    penalty_max_error: float
+    declared_penalty_superset: bool = False
+
+
+def alignment_relation(d: CoverageDeclaration, e: Optional[AlignmentEvidence]) -> str:
+    """Do not turn a declaration, an exemption or a nonempty note into evidence."""
+    d.validate()
+    if e is None or d.score_penalty_coordinate_compatible is None:
+        return UNASSESSED
+    if any(
+        not seq
+        for seq in (
+            e.score_columns,
+            e.penalty_columns,
+            e.score_routes,
+            e.penalty_routes,
+            e.score_lags,
+            e.penalty_lags,
+        )
+    ):
+        return UNASSESSED
+    errors = (e.chain_max_error, e.penalty_max_error)
+    if not all(math.isfinite(v) and v >= 0 for v in errors):
+        raise ValueError("alignment residuals must be finite and nonnegative")
+    if max(errors) > 1e-6:
+        return "MISMATCH"
+    score = {r.route_id for r in d.predictive_routes if r.score_covered}
+    penalty = {r.route_id for r in d.predictive_routes if r.penalty_covered}
+    if (
+        not d.score_penalty_coordinate_compatible
+        or d.score_variables != e.score_columns
+        or d.penalty_variables != e.penalty_columns
+        or e.score_columns != e.penalty_columns
+        or score != penalty
+        or set(e.score_routes) != score
+        or set(e.penalty_routes) != penalty
+    ):
+        return "MISMATCH"
+    for seq in (e.score_columns, e.score_routes, e.penalty_routes, e.score_lags, e.penalty_lags):
+        if len(seq) != len(set(seq)):
+            return "MISMATCH"
+    if any(type(h) is not int or h < 1 for h in (*e.score_lags, *e.penalty_lags)):
+        return "MISMATCH"
+    nominal = tuple(range(1, d.primary_score_horizon + 1))
+    if e.score_lags != nominal or e.penalty_lags != tuple(range(1, max(e.penalty_lags) + 1)):
+        return "MISMATCH"
+    if e.score_lags == e.penalty_lags and not e.declared_penalty_superset:
+        return "EQUAL"
+    if (
+        e.declared_penalty_superset
+        and len(e.penalty_lags) > len(nominal)
+        and max(e.penalty_lags) <= d.attribution_horizon
+    ):
+        return "PENALTY_SUPERSET"
+    return "MISMATCH"
+
+
+@dataclass(frozen=True)
 class AuditReport:
     schema_version: str
     declaration: CoverageDeclaration
@@ -125,12 +199,15 @@ class AuditReport:
     provenance: Mapping[str, object]
     score_object_files: Mapping[str, str]
     diagnostic_not_guarantee: bool = True
+    alignment_evidence: Optional[AlignmentEvidence] = None
 
     def validate(self) -> None:
         if self.schema_version != SCHEMA_VERSION:
             raise ValueError(f"unsupported schema_version {self.schema_version!r}")
         self.declaration.validate()
         self.profile.validate()
+        if self.profile != build_audit_profile(self.declaration, self.alignment_evidence):
+            raise ValueError("profile is inconsistent with its evidence")
         _validate_finite_tree(self.diagnostics)
         if not self.provenance:
             raise ValueError("provenance must not be empty")
@@ -145,6 +222,10 @@ class AuditReport:
             "schema_version": self.schema_version,
             "coverage_declaration": _dataclass_to_dict(self.declaration),
             "audit_profile": asdict(self.profile),
+            "alignment_evidence": (
+                asdict(self.alignment_evidence) if self.alignment_evidence else None
+            ),
+            "alignment_relation": alignment_relation(self.declaration, self.alignment_evidence),
             "diagnostics": dict(self.diagnostics),
             "provenance": dict(self.provenance),
             "score_object_files": dict(self.score_object_files),
@@ -176,8 +257,39 @@ class AuditReport:
         return path
 
 
-def build_audit_profile(declaration: CoverageDeclaration) -> AuditProfile:
-    """Derive independent coverage labels from a validated declaration."""
+def build_audit_profile(
+    declaration: CoverageDeclaration, evidence: Optional[AlignmentEvidence] = None
+) -> AuditProfile:
+    """Separate route completeness from equality or a deliberate lag superset."""
+    relation = alignment_relation(declaration, evidence)
+    status = {
+        UNASSESSED: UNASSESSED,
+        "MISMATCH": PARTIALLY_COVERED,
+        "EQUAL": COVERED,
+        "PENALTY_SUPERSET": COVERED,
+    }[relation]
+    return _profile(declaration, status)
+
+
+def build_legacy_audit_profile(declaration: CoverageDeclaration) -> AuditProfile:
+    """Reproduce the old declaration-only label for versioned comparisons."""
+    declaration.validate()
+    routes = [r for r in declaration.predictive_routes if r.enters_prediction]
+    scored = {r.route_id for r in routes if r.score_covered}
+    penalized = {r.route_id for r in routes if r.penalty_covered or r.penalty_exempt}
+    status = UNASSESSED
+    if declaration.score_penalty_coordinate_compatible is not None:
+        status = (
+            COVERED
+            if scored == penalized
+            and declaration.score_penalty_coordinate_compatible
+            and declaration.score_penalty_horizon_relation.strip()
+            else PARTIALLY_COVERED
+        )
+    return _profile(declaration, status)
+
+
+def _profile(declaration: CoverageDeclaration, alignment_status: str) -> AuditProfile:
 
     declaration.validate()
     graph_routes = [
@@ -200,23 +312,6 @@ def build_audit_profile(declaration: CoverageDeclaration) -> AuditProfile:
     else:
         penalty_status = PARTIALLY_COVERED
 
-    score_routes = {route.route_id for route in predictive_routes if route.score_covered}
-    penalty_routes = {
-        route.route_id
-        for route in predictive_routes
-        if route.penalty_covered or route.penalty_exempt
-    }
-    if declaration.score_penalty_coordinate_compatible is None:
-        alignment_status = UNASSESSED
-    elif (
-        score_routes == penalty_routes
-        and declaration.score_penalty_coordinate_compatible
-        and declaration.score_penalty_horizon_relation.strip()
-    ):
-        alignment_status = COVERED
-    else:
-        alignment_status = PARTIALLY_COVERED
-
     if declaration.coordinate_identity_valid is None:
         coordinate_status = UNASSESSED
     elif declaration.coordinate_identity_valid:
@@ -227,9 +322,7 @@ def build_audit_profile(declaration: CoverageDeclaration) -> AuditProfile:
     required = declaration.required_support_horizon
     if required is None:
         horizon_status = (
-            COVERED
-            if declaration.omitted_mass_beyond_horizon_assessed
-            else HORIZON_TRUNCATED
+            COVERED if declaration.omitted_mass_beyond_horizon_assessed else HORIZON_TRUNCATED
         )
     elif declaration.attribution_horizon >= required:
         horizon_status = COVERED

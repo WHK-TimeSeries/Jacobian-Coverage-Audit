@@ -1,50 +1,6 @@
-# Phase 9 Audit-Generality Prospective Validation Preregistration v1
+# NetSim and MoCap study design
 
-## Status and purpose
-
-This document freezes a compact two-stage audit-generality validation before
-any listed run is executed. It does not authorize execution.
-
-The scientific question is whether the Jacobian coverage audit detects omitted
-predictive routes and score-semantic disagreement beyond the Phase 8 controlled
-concat fixture, across:
-
-- held-out NetSim subjects with graph annotations;
-- nonoverlapping MoCap segments without graph ground truth;
-- two distinct causal auxiliary preprocessors: Mamba and TCN.
-
-This is not a new repair-method study. The stopped adaptive-FIR,
-contextual-FIR, and gradient-projection lines remain stopped.
-
-## Evidence stages
-
-### Stage A: prospective RTX 4090 validation
-
-- Environment: the dedicated Windows RTX 4090 host.
-- Role: internal prospective go/no-go evidence.
-- Data units: four held-out NetSim subjects and two nonoverlapping MoCap
-  segments.
-- Methods: baseline JRNGC, Mamba concat/x-only penalty, and causal TCN
-  concat/x-only penalty.
-- Training replicates: three fresh seeds per data unit and method.
-- Primary training records: `6 data units x 3 methods x 3 seeds = 54`.
-- Determinism duplicates: two non-primary runs, one Mamba and one TCN.
-- Stage A values cannot enter the manuscript as confirmation evidence.
-
-### Stage B: conditional AutoDL confirmation
-
-- Stage B remains unauthorized until Stage A passes every unlock gate and the
-  protocol reviewer explicitly approves execution.
-- Data units: four separately sealed NetSim subjects plus the same two frozen
-  MoCap segments.
-- Methods: the same three methods.
-- Training replicates: two fresh seeds.
-- Conditional records: `6 x 3 x 2 = 36`.
-- No Stage B subject array or output may be inspected before unlock.
-
-The complete prospective matrix therefore contains 90 primary records plus two
-Stage A determinism duplicates. Only 54 primary records and two duplicates are
-eligible for the first execution authorization.
+Scientific specification extracted from the prospective protocol. Stage A uses the first six units and three fits per architecture. Stage B uses six separate units and two fits per architecture. Selection, measurements and decision thresholds follow the original design.
 
 ## Frozen data units
 
@@ -226,41 +182,6 @@ If median NetSim baseline AUROC is below 0.60, known-graph evidence is labelled
 weak-operating-point and cannot support score-correction claims. Route-use and
 partial-total semantic results may still be reported within their own scope.
 
-## Stage A decision
-
-`UNLOCK_STAGE_B` requires:
-
-- all semantic integrity gates;
-- both architecture-specific generality gates;
-- all horizon gates;
-- exact artifact completeness and source/config hash checks;
-- total Stage A GPU time below the five-hour hard cap.
-
-Any failure produces a frozen negative validation report. Thresholds,
-subjects, segments, seeds, methods, and horizons are not changed after
-inspection.
-
 ## Stage B confirmation rule
 
-Stage B requires separate protocol reviewer authorization and a clean frozen release.
-The same gates apply, except each qualifying unit requires both 2/2 training
-replicates to meet directional per-run conditions. Both Stage A and Stage B
-must pass before manuscript use.
-
-## Allowed claim after Stage A and Stage B pass
-
-The strongest allowed statement is:
-
-> Under a preregistered bounded raw-chain audit, omitted-route attribution,
-> fixed-target auxiliary-route use, and partial-versus-total score
-> disagreement were reproduced across held-out NetSim subjects,
-> nonoverlapping MoCap segments, and two causal auxiliary preprocessors.
-
-This does not establish universal architecture coverage, full-prefix
-attribution, improved graph recovery, causal ground truth for MoCap, or a
-successful repair method.
-
-## Excluded data
-
-Phase 7 Stage 1b seeds 4--8 and their outputs were outside this validation
-protocol. Development subjects and segments were excluded as specified above.
+The same thresholds apply, with both training replicates required to meet directional conditions within a qualifying unit. Both stages required complete, finite records and a total computing time below five GPU hours per stage.

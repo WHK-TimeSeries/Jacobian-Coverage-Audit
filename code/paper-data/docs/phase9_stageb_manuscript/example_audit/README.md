@@ -1,16 +1,16 @@
 # Machine-Readable Audit Example
 
-This directory demonstrates the `jacobian-coverage-audit/1.0` report contract
-without adding scientific evidence.
+This directory demonstrates the `jacobian-coverage-audit/1.1` report contract
+on illustrative arrays. Without measured support the alignment is UNASSESSED.
 
 The arrays are deliberately small illustrative fixtures. They are not model
 outputs, do not correspond to a manuscript experiment, and must not be used as
 effect-size or graph-recovery evidence.
 
-Regenerate from the repository root:
+To regenerate, work in a copy of the repository, from the root:
 
 ```powershell
-python paper-data/docs/phase9_stageb_manuscript/example_audit/generate_example.py
+python -B code/paper-data/docs/phase9_stageb_manuscript/example_audit/generate_example.py
 ```
 
 Outputs:

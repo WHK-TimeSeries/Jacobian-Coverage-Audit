@@ -1,8 +1,6 @@
 # Scoring Protocol and Source Interpretation
 
-This scientific companion explains how the submitted manuscript interprets
-the included computations. Original model, gradient, and metric implementations
-are unchanged. Paths below are relative to this supplementary archive.
+Graph scores, regularizers and prediction errors are defined separately below.
 
 ## Graph and diagnostic objects
 
@@ -15,9 +13,10 @@ are unchanged. Paths below are relative to this supplementary archive.
 - Partial nominal attribution holds the computed auxiliary history fixed.
   Total nominal attribution includes its raw-input chain. A broader-history
   maximum is a separate predictive-attribution object, not the direct graph.
-- Fixed-target MSE is in-sample one-step prediction MSE on the fitted trajectory,
-  excluding every Jacobian term. Held-out subjects refer to development versus
-  confirmation units, not a forecasting train/test split.
+- Fixed-target MSE excludes the regularizer. For VAR continuations, training
+  and held-out one-step MSE are separate. For the Lorenz and intervention
+  studies, the fitted series supplies the targets. Held-out NetSim subjects
+  denote separate subjects, not a chronological forecasting split.
 - AUPRC is trapezoidal precision-recall area in the canonical metric adapter,
   not average precision. Off-diagonal exact-top-k uses the true edge count;
   ties sort by decreasing score, target index, then source index, and returned
@@ -38,6 +37,21 @@ penalties weight the raw-block and auxiliary-block means separately.
 These definitions agree with Equation (2) and Appendix E. The broader
 full-prefix repair has its separately declared estimator and normalization;
 it is not a mean over all prefix coordinates.
+
+## Recurrent and multi-lag readouts
+
+The selective state-space preprocessor is called Mamba in the source. Its
+`d_conv=4` multiplies a projection width; the block has no temporal convolution.
+With D = 2d and state dimension N, the projection has 4D + 2N outputs.
+Truncating the derivative horizon does not restart the recurrent state.
+
+In `source_data/continuations/`, evaluation uses every eligible training
+window and the next 200 targets with observed history. The direct graph
+uses lag 1 for VAR(1), and the union of lags 1 to 3 for VAR(3), with
+per-lag results and lag localization reported separately. If inputs are
+scaled by s, the (j,i) derivative is converted back by multiplying by s_i/s_j.
+The two JRNGC reference objectives use their original reductions; we
+recalculate prediction MSE outside the training objective.
 
 ## Finite TCN support and archived labels
 
@@ -65,10 +79,12 @@ numerical verification over all possible inputs.
 
 ## Study-specific provenance and aggregation
 
-- Figure 3: `manuscript_figures/fig2_controlled_decoupling/data/` and
+- Figure 3: `manuscript_figures/Figure_3/data/` and
   `source_data/coverage_audit_submission_v4/`. Capacity, coefficient fidelity,
   and route ablations are separate settings (manuscript Table E.1). Each uses
-  five paired data/model runs with population standard deviations.
+  five systems. The width-37 comparator and continuation results are in
+  `source_data/continuations/`. Figure 5 uses the same directory and its
+  matched study subset, with two fits averaged for each of three systems.
 - Table B.1: `source_data/supplement/tables/full_aux_penalty_all_variants.tex`
   contains the frozen five-seed full auxiliary-penalty summary. VAR(1) has
   d=8, T=500, K=1; data seed=100*s+42 for model seed s=0,...,4. Predictors use
@@ -87,14 +103,14 @@ numerical verification over all possible inputs.
   runs. The statistical unit is the data seed after averaging model seeds.
   Sample standard deviations are across those three units. Historical formal
   execution outputs are not all redistributed in this curated archive.
-- Figure D.1: `manuscript_figures/figE1_score_semantics/data/` contains the
+- Figure D.1: `manuscript_figures/Supplementary_Figure_E1/data/` contains the
   five-seed diagnostic summaries. The setting is d=6, T=100, K=3 and 120
   training iterations, with eight common window starts
   [0,13,27,41,54,68,82,96]. The legacy filter used filtered targets. The
   archived field `raw_chain_leakage_mean` (mean 0.0835) is the fraction of
   gradient mass outside the nominal time window, not cross-variable leakage.
   The derivative comparisons do not validate legacy graph performance.
-- Figure 4 / Table E.2: `manuscript_figures/fig3_heldout_audit_generality/data/`.
+- Figure 4 / Table E.2: `manuscript_figures/Figure_4/data/`.
   Two training replicates are averaged per unit. Four-NetSim median Pearson
   values are 0.431/0.769 (Mamba/TCN); six-unit medians, including the two MoCap
   segments, are 0.480/0.779. Frozen gates use their original six-unit scope.
@@ -114,6 +130,7 @@ numerical verification over all possible inputs.
 
 | Included test/source | Evidence and scope |
 | --- | --- |
+| `code/tests/test_continuations.py` | Projection dimensions, objective derivatives, signed chain rule, lag order, no state reset and rescaling. |
 | `code/tests/test_jacobian_coverage_audit.py` | Double-precision chain decomposition, coordinate counterexample, and finite-support formulas. |
 | `code/tests/test_phase8_coverage.py`, `code/src/phase8_coverage.py` | Implemented raw-chain finite differences and direct-plus-indirect decomposition, estimator and second-order checks. |
 | `code/tests/test_p0_repaired_istf.py` | Actual depthwise finite memory, depthwise/Mamba raw-chain finite differences, and disconnected-input negative control. |

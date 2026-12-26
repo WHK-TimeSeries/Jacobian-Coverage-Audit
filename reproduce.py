@@ -1,4 +1,4 @@
-"""Portable reviewer entry point; does not authorize a new formal experiment."""
+"""Portable entry for independent reproduction."""
 from pathlib import Path
 import sys
 

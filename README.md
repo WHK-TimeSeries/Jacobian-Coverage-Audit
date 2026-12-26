@@ -3,85 +3,76 @@
 <p align="center">
   <a href="#the-audit"><strong>Audit</strong></a> &nbsp;·&nbsp;
   <a href="#key-findings"><strong>Results</strong></a> &nbsp;·&nbsp;
-  <a href="#quick-start"><strong>Quick&nbsp;start</strong></a> &nbsp;·&nbsp;
-  <a href="#figures-and-source-data"><strong>Figures</strong></a> &nbsp;·&nbsp;
-  <a href="source_data/"><strong>Data</strong></a>
+  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="#figures-and-source-data"><strong>Figures and data</strong></a> &nbsp;·&nbsp;
+  <a href="REPRODUCE.md"><strong>Reproduction guide</strong></a>
 </p>
 
-**How can one predictor yield two different Granger graphs?** A model can use the same history twice: directly and through a learned feature. Holding that feature fixed when scoring edges can hide the second route.
+**Can two graphs disagree even when the forecasts are identical?** A predictor may use a variable twice: directly and through a feature constructed from its history. Differentiating with the feature held fixed measures just the first contribution. This repository provides the audit, experiments and numerical source data for the paper.
 
-[![Figure 1. Raw history reaches a shared predictor directly and through an auxiliary transformation. The partial and total Jacobians give different graphs.](manuscript_figures/fig1_route_coverage_framework/fig1_route_coverage_framework.png)](manuscript_figures/fig1_route_coverage_framework/fig1_route_coverage_framework.pdf)
-
-**Figure 1.** For edge **2 → 1**, the direct (+1) and auxiliary (−1) contributions cancel. Including the auxiliary route removes this edge and adds **3 → 2**, without changing a single prediction.
+<p align="center">
+  <img src="manuscript_figures/Figure_1/Figure_1.png" width="930" alt="Direct and auxiliary paths from time series to predictions, with partial and total derivatives">
+</p>
 
 <details>
 <summary><strong>Abstract</strong></summary>
 
-Directed graphs recovered by neural Granger-causality models are used to interpret relationships among time-series variables. Yet a graph score may overlook predictive information carried by auxiliary inputs or transformed histories, even when the model fits the data well. We investigate this prediction–knowledge decoupling through a Jacobian coverage audit, which checks whether the derivatives used for graph scoring and regularization represent the relevant predictive routes, source variables, and lags. The audit combines chain-rule comparisons with fixed-target interventions. In controlled concat studies, increasing auxiliary capacity improved predictive fit while weakening graph and coefficient recovery; expanding auxiliary-coordinate regularization recovered much of the lost graph signal. Tests across two preprocessors and two data domains identified omitted predictive routes and differences between graph scores. In Lorenz-96, partial and total nominal-lag scores differed even when the baseline recovered the dynamical coupling graph well. Full-prefix raw-chain regularization improved graph recovery at increasing prediction cost. The audit helps researchers assess how model architecture affects the interpretation of a neural Granger graph. Code and source data are available at <https://github.com/WHK-TimeSeries/Jacobian-Coverage-Audit>.
+In Jacobian-based neural Granger causality, the derivatives of a predictor determine the edges of a directed graph. If a variable also enters the predictor through a transformed history, the reported derivative can miss part of its influence. We introduce a Jacobian coverage audit to trace the paths from each source to each prediction and compare them with those used for graph scoring and regularization. The audit combines the chain rule with interventions that remove one input route at a time while keeping the prediction target fixed. In Lorenz-96, accounting for the auxiliary route improved the ranking of known couplings in all five trajectories without changing the forecasts. In three-lag autoregressive systems, the same change reduced agreement with the generating graph. These contrasting results distinguish the dependencies a predictor learns from the direct links that generated the data. We also used the audit to guide training. At the strongest penalty tested, regularizing both paths over the full history improved the area under the precision–recall curve and lowered one-step prediction error relative to a raw-input baseline. Both gains held on unseen continuations of all three first-order autoregressive systems.
 
 </details>
 
 ## The audit
 
-The **Jacobian coverage audit** checks the graph score and the training penalty separately. In the example below, both differentiate with respect to the same variables at the same lags, yet both overlook the auxiliary route.
+For a fixed predictor, compare the partial derivative with the total derivative through the auxiliary feature. Then remove one input route at a time, keeping the target unchanged. The first comparison asks which dependencies the score represents; the second asks how the predictor uses each route.
 
-[![Figure 2. A worked audit traces the direct and auxiliary inputs, checks the score and penalty, and compares predictions at a fixed target.](manuscript_figures/fig2_coverage_audit_framework/fig2_coverage_audit_framework.png)](manuscript_figures/fig2_coverage_audit_framework/fig2_coverage_audit_framework.pdf)
+<p align="center">
+  <img src="manuscript_figures/Figure_2/Figure_2.png" width="890" alt="Jacobian coverage audit for predictive paths, original variables and lag support">
+</p>
 
-**Figure 2.** [Masking the auxiliary input](code/src/phase8_coverage.py#L1066) while holding the raw history and target fixed tests whether the predictor uses that input. The [chain rule](code/src/phase9_audit_generalization.py#L231) reveals what the partial derivative omits. The audit also checks which original variables and lags the score represents.
-
-[Report implementation](code/src/jacobian_coverage_audit.py) · [Illustrative report](code/paper-data/docs/phase9_stageb_manuscript/example_audit/concat_x_only_audit.json) · [Five-part profile](code/paper-data/docs/phase9_stageb_manuscript/example_audit/concat_x_only_profile.csv) · [Scoring protocol](SCORING_PROTOCOL.md)
+[Audit implementation](code/src/jacobian_coverage_audit.py) · [Numerical checks](code/tests/test_continuations.py) · [Scoring conventions](SCORING_PROTOCOL.md)
 
 ## Key findings
 
-**Better predictions can come with a less faithful graph.** In the [VAR(1) capacity study](manuscript_figures/fig2_controlled_decoupling/data/capacity_replication.csv), increasing the auxiliary dimension from 0 to 16 reduced mean one-step prediction MSE by **74.5%**, while edge AUROC under partial scoring fell from **0.877 to 0.460**.
+| Question | Evidence | What changed? |
+| --- | --- | --- |
+| What does the readout miss? | [Lorenz-96, five trajectories](source_data/continuations/Lorenz_paired_effects.csv) | Including the auxiliary path raised mean AUROC by 0.0557 and AUPRC by 0.0761 without changing predictions. |
+| Does the total derivative always recover direct links better? | [VAR(3), five systems](source_data/continuations/runs.csv) | At fixed predictions, mean held-out AUROC for the union of direct links fell from 0.872 to 0.517. |
+| How does training change the result? | [VAR(1), three systems](source_data/continuations/paired_effects.csv) | At λ = 0.01, full-prefix regularization raised held-out AUPRC by 0.0224 and lowered one-step MSE by 7.18% on average versus the study baseline. |
 
-[![Figure 3. The capacity sweep, coefficient recovery study, and fixed-target interventions show how predictive fit and graph fidelity can diverge.](manuscript_figures/fig2_controlled_decoupling/fig2_controlled_decoupling.png)](manuscript_figures/fig2_controlled_decoupling/fig2_controlled_decoupling.pdf)
+The last comparison uses unseen continuations. The [original training-series criteria](source_data/phase9_repair_gate_table/gate_matrix.csv) are reported separately: no tested strength met every criterion.
 
-**Figure 3.** Three studies with five paired runs each: (a) auxiliary capacity, (b) edge and coefficient recovery, and (c) masking and shuffling. Prediction error is measured on the fitted series with the target fixed and the training penalty excluded.
-
-| Study | What the audit revealed |
-| :--- | :--- |
-| [NetSim and motion capture](manuscript_figures/fig3_heldout_audit_generality/data/stageb_architecture_summary.csv) | Masking the auxiliary route increased prediction error for both Mamba and the causal TCN on all four NetSim subjects and both motion segments. |
-| [Lorenz-96](source_data/phase9_lorenz_formal_confirmation/table_summary.csv) | Including the auxiliary route at lag one raised mean coupling-graph AUROC from **0.803** to **0.859** without retraining. The increase held across all five data seeds. |
-| [Full-prefix regularization](manuscript_figures/fig4_graph_prediction_frontier/data/repair_tradeoff.csv) | At the strongest setting, mean AUROC increased by **0.190** and prediction MSE by **105.4%** relative to the x-only penalty. No tested strength met the [joint criteria](source_data/phase9_repair_gate_table/gate_matrix.csv). |
+<p align="center">
+  <img src="manuscript_figures/Figure_5/Figure_5.png" width="860" alt="Graph recovery and prediction error across regularization strengths, on training and held-out observations">
+</p>
 
 ## Quick start
 
-From the repository root, use **Python 3.10** to verify the files and collect the published CSV tables. These two commands use the standard library and require no training, GPU, or external datasets.
+Use Python 3.10 in a clean environment. From the repository root on Windows:
 
-```bash
-python reproduce.py verify --output ../run
-python reproduce.py tables --output ../csv
+```powershell
+python -m venv ../kbs-cpu
+../kbs-cpu/Scripts/python.exe -m pip install pip==25.2
+../kbs-cpu/Scripts/python.exe -m pip install -r environment/requirements-cpu.lock
+../kbs-cpu/Scripts/python.exe -B reproduce.py results --output ../kbs-out-results
 ```
 
-Use new output directories outside the repository on each run. Open `../csv/frozen_table_inputs.json` for the source tables, or browse the [Lorenz-96 results by seed](source_data/phase9_lorenz_formal_confirmation/data_seed_level_metrics.csv) directly.
+This reconstructs the **138 model evaluations** on **18 VAR systems** and **39 paired comparisons** from the supplied predictions, targets and derivative scores. It needs neither a GPU nor a Git checkout. Look in the new output directory for the CSV tables and `validation.json`. Use a fresh output name on each invocation.
 
-- **Run the CPU example or tests:** follow the [reproduction guide](REPRODUCE.md). Run the full test suite from an extracted [repository ZIP](https://github.com/WHK-TimeSeries/Jacobian-Coverage-Audit/archive/refs/heads/main.zip) without a `.git` directory.
-- **Recreate the plots:** use the [figure environment](environment/requirements-figures.lock) and [regeneration instructions](REPRODUCE.md#3-numerical-figures).
-- **Rerun the studies:** the [experiment guide](REPRODUCE.md#4-optional-expensive-independent-training) covers Lorenz-96 and the cross-domain audit. Lorenz-96 is generated locally. Obtain [NetSim and CMU Motion Capture](THIRD_PARTY_DATA.md) separately.
+[All commands and dependencies](REPRODUCE.md) · [Experiment design](source_data/continuations/design.csv) · [Data dictionary](source_data/continuations/README.md) · [Optional training](code/experiments/continuations/)
 
 ## Figures and source data
 
-| PDF | Subject | Source | Data |
-| :--- | :--- | :--- | :--- |
-| [1](manuscript_figures/fig1_route_coverage_framework/fig1_route_coverage_framework.pdf) | Partial and total scores | [draw.io](manuscript_figures/fig1_route_coverage_framework/fig1_route_coverage_framework.drawio) | [Matrices](manuscript_figures/fig1_route_coverage_framework/data/schematic_jacobians.json) |
-| [2](manuscript_figures/fig2_coverage_audit_framework/fig2_coverage_audit_framework.pdf) | Coverage audit | [draw.io](manuscript_figures/fig2_coverage_audit_framework/fig2_coverage_audit_framework.drawio) | [Illustration](manuscript_figures/fig2_coverage_audit_framework/data/illustrative_matrices.json) |
-| [3](manuscript_figures/fig2_controlled_decoupling/fig2_controlled_decoupling.pdf) | Controlled studies | [Python](manuscript_figures/fig2_controlled_decoupling/scripts/plot_figure.py) | [CSV](manuscript_figures/fig2_controlled_decoupling/data/) |
-| [4](manuscript_figures/fig3_heldout_audit_generality/fig3_heldout_audit_generality.pdf) | Cross-domain audit | [Python](manuscript_figures/fig3_heldout_audit_generality/scripts/plot_figure.py) | [CSV & JSON](manuscript_figures/fig3_heldout_audit_generality/data/) |
-| [5](manuscript_figures/fig4_graph_prediction_frontier/fig4_graph_prediction_frontier.pdf) | Prediction cost | [Python](manuscript_figures/fig4_graph_prediction_frontier/scripts/plot_figure.py) | [CSV](manuscript_figures/fig4_graph_prediction_frontier/data/repair_tradeoff.csv) |
-| [D.1](manuscript_figures/figE1_score_semantics/figE1_score_semantics.pdf) | Score definitions | [Python](manuscript_figures/figE1_score_semantics/scripts/plot_figure.py) | [CSV](manuscript_figures/figE1_score_semantics/data/semantic_audit.csv) |
+| Paper | Source | Contents |
+| --- | --- | --- |
+| Figs. 1 and 2 | [Graph readouts](manuscript_figures/Figure_1/) · [Audit](manuscript_figures/Figure_2/) | Editable diagrams and illustrative matrices |
+| Fig. 3 | [Controlled systems](manuscript_figures/Figure_3/) | Matched capacity, fixed-target interventions and coefficients |
+| Fig. 4 | [NetSim and MoCap](manuscript_figures/Figure_4/) | Route use by series and architecture |
+| Fig. 5 | [Regularization](manuscript_figures/Figure_5/) | Training and continuation results, including JRNGC-JF and JRNGC-JL1 |
+| Fig. D.1 | [Score diagnostics](manuscript_figures/Supplementary_Figure_E1/) | Transformed versus original input coordinates |
+| Tables 3–5 and Appendix E | [Numerical records](source_data/continuations/) · [Criteria](source_data/phase9_repair_gate_table/) | Paired effects, scale sensitivity, lag recovery and alignment checks |
 
-The links follow the paper's figure numbers. Figures 1 and 2 are schematic. The [table sources](source_data/) include aggregate results, not training checkpoints or complete run directories.
-
-<details>
-<summary><strong>Supplementary materials and provenance</strong></summary>
-
-- [Supplementary Protocol S1](protocols/Supplementary_Protocol_S1.pdf) describes the independent filter comparison in Appendix C.
-- [Model and audit code](code/src/) · [Study scripts](code/experiments/) · [Configurations](code/configs/) · [Environments](environment/)
-- [Research snapshots](PROVENANCE_COMMITS.txt) · [Source mapping](PUBLICATION_SOURCE_MAP.json) · [File inventory](CHECKSUMS.txt)
-
-</details>
+The [external data guide](THIRD_PARTY_DATA.md) explains how to obtain NetSim and MoCap. Their raw recordings are not distributed here. [Supplementary Protocol S1](protocols/Supplementary_Protocol_S1.pdf) describes the separate filter comparison in Appendix C.
 
 ## Attribution
 
-The bundled [JRNGC metrics](third_party/JRNGC/PROVENANCE.md) retain their [MIT license](third_party/JRNGC/LICENSE). See the [authors' notice](REVIEW_USE_NOTICE.txt) for the remaining code.
+The included [JRNGC modules](third_party/JRNGC/PROVENANCE.md) retain their [MIT license](third_party/JRNGC/LICENSE). See the [authors' notice](NOTICE.txt) for the remaining code.

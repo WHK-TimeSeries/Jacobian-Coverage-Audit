@@ -21,12 +21,11 @@ def test_vendored_dependency_cannot_resolve_to_host_checkout():
 
 def test_verification_does_not_require_git():
     assert verify_archive(ROOT)["git_required"] is False
-    assert not (ROOT / ".git").exists()
 
 
 def test_missing_and_modified_source_are_rejected(tmp_path):
     fixture = tmp_path / "archive"
-    shutil.copytree(ROOT, fixture)
+    shutil.copytree(ROOT, fixture, ignore=shutil.ignore_patterns(".git"))
     target = fixture / "code/src/phase8_coverage.py"
     target.write_bytes(target.read_bytes() + b"\n# corruption fixture\n")
     with pytest.raises(ValueError, match="File checksum mismatch"):

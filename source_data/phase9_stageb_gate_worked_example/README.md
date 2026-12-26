@@ -6,7 +6,7 @@ and the separate Lorenz-96 known-graph example.
 Included sources in the supplementary code archive:
 
 - `code/configs/phase9_audit_stageb_v1.json`: criteria and frozen configuration.
-- `manuscript_figures/fig3_heldout_audit_generality/data/stageb_confirmation_decision.json`:
+- `manuscript_figures/Figure_4/data/stageb_confirmation_decision.json`:
   held-out decisions and unit-level summaries.
 - `source_data/phase9_lorenz_formal_confirmation/formal_confirmation_summary.json`
   and `table_summary.csv`: Lorenz-96 aggregate and table values.
