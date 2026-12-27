@@ -17,7 +17,7 @@
 <details>
 <summary><strong>Abstract</strong></summary>
 
-In Jacobian-based neural Granger causality, the derivatives of a predictor determine the edges of a directed graph. If a variable also enters the predictor through a transformed history, the reported derivative can miss part of its influence. We introduce a Jacobian coverage audit to trace the paths from each source to each prediction and compare them with those used for graph scoring and regularization. The audit combines the chain rule with interventions that remove one input route at a time while keeping the prediction target fixed. In Lorenz-96, accounting for the auxiliary route improved the ranking of known couplings in all five trajectories without changing the forecasts. In three-lag autoregressive systems, the same change reduced agreement with the generating graph. These contrasting results distinguish the dependencies a predictor learns from the direct links that generated the data. We also used the audit to guide training. At the strongest penalty tested, regularizing both paths over the full history improved the area under the precision–recall curve and lowered one-step prediction error relative to a raw-input baseline. Both gains held on unseen continuations of all three first-order autoregressive systems.
+Jacobian-based neural Granger models use derivatives of a predictor to score directed links between time series. When the same observations enter the predictor both directly and through a transformation, the derivative used to score a link can miss one of these paths. We introduce a Jacobian coverage audit that traces each path back to the original variables and lags. It compares the derivatives used for scoring and regularization and tests how removing one input path at a time affects prediction with the target held fixed. In Lorenz-96, including the auxiliary path in the derivative improved the ranking of known couplings in all five trajectories without changing a single forecast. In three-lag autoregressive systems, the same change reduced agreement with the generating graph. The contrast shows why tracing how a predictor uses its inputs is distinct from recovering the direct links that generated the data. We also used the audit to guide regularization. At the strongest penalty tested, regularizing both paths over the full history increased the area under the precision–recall curve and reduced one-step prediction error relative to the study's raw-input baseline. Both gains held on unseen continuations of all three first-order autoregressive systems.
 
 </details>
 
@@ -35,11 +35,11 @@ For a fixed predictor, compare the partial derivative with the total derivative 
 
 | Question | Evidence | What changed? |
 | --- | --- | --- |
-| What does the readout miss? | [Lorenz-96, five trajectories](source_data/continuations/Lorenz_paired_effects.csv) | Including the auxiliary path raised mean AUROC by 0.0557 and AUPRC by 0.0761 without changing predictions. |
-| Does the total derivative always recover direct links better? | [VAR(3), five systems](source_data/continuations/runs.csv) | At fixed predictions, mean held-out AUROC for the union of direct links fell from 0.872 to 0.517. |
+| What does the partial derivative miss? | [Lorenz-96, five trajectories](source_data/continuations/Lorenz_paired_effects.csv) | Including the auxiliary path raised mean AUROC by 0.0557 and AUPRC by 0.0761 without changing predictions. |
+| Does the total derivative always recover direct links better? | [VAR(3), five systems](source_data/continuations/runs.csv) | For the same forecasts, adding the indirect derivative lowered mean held-out AUROC for the union of direct links from 0.872 to 0.517. |
 | How does training change the result? | [VAR(1), three systems](source_data/continuations/paired_effects.csv) | At λ = 0.01, full-prefix regularization raised held-out AUPRC by 0.0224 and lowered one-step MSE by 7.18% on average versus the study baseline. |
 
-The last comparison uses unseen continuations. The [original training-series criteria](source_data/phase9_repair_gate_table/gate_matrix.csv) are reported separately: no tested strength met every criterion.
+The last comparison concerns forecasts on unseen observations. On the training series, none of the four penalty strengths met all the [original criteria](source_data/phase9_repair_gate_table/gate_matrix.csv).
 
 <p align="center">
   <img src="manuscript_figures/Figure_5/Figure_5.png" width="860" alt="Graph recovery and prediction error across regularization strengths, on training and held-out observations">

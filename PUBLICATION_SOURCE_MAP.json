@@ -571,11 +571,11 @@
     },
     {
       "path": "protocols/Supplementary_Protocol_S1.md",
-      "publication_sha256": "5ced13bfa61585170feba2e4f92976a19db1ec81db3a298707827c558021b4a8"
+      "publication_sha256": "81c6a01e98a1e40b440f954dd8957e59bbd9d2170228d2eefbec079aa4b9d948"
     },
     {
       "path": "protocols/Supplementary_Protocol_S1.pdf",
-      "publication_sha256": "436fd4fbbc10af6d5a23c16ff786856edbd2cf45455c06812863c06c2b482c47"
+      "publication_sha256": "115eb377e83238c5710387be140c2ae381226e70d549f3f982d5d8b564f2d95f"
     },
     {
       "path": "PROVENANCE_COMMITS.txt",
@@ -583,7 +583,7 @@
     },
     {
       "path": "README.md",
-      "publication_sha256": "6b7b286c3b29e6a340057eb0f875cfeeb6e63472143a30194cd28844e0f19569"
+      "publication_sha256": "578378a0de8c00fa2d2a5c9a36ad14f4a1a9566647d85c0e44ba3d3f7f47c185"
     },
     {
       "path": "RELEASE.json",
