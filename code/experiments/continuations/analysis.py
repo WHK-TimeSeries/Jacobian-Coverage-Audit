@@ -194,6 +194,41 @@ def validate_diagnostics(data, checks):
                 penalty_terms=len(probes), max_penalty_error=max(float(x["raw_penalty_error"]) for x in probes))
 
 
+def salsa_ranking(scores):
+    """Rank ordered pairs by the signed score increase, averaged over the two TCN fits."""
+    channels, seen, ranked = {}, set(), []
+    for row in scores:
+        target, source = int(row["target_index"]), int(row["source_index"])
+        pair = target, source
+        verify(0 <= target < 34 and 0 <= source < 34 and target != source, pair)
+        verify(pair not in seen, "Duplicate salsa pair")
+        seen.add(pair)
+        for index, label in ((target, row["target"]), (source, row["source"])):
+            verify(label and channels.setdefault(index, label) == label, "Channel mismatch")
+        changes = []
+        for fit in (1, 2):
+            partial, total = (float(row[f"{key}_fit{fit}"]) for key in ("partial", "total"))
+            verify(all(np.isfinite(x) and x >= 0 for x in (partial, total)), "Invalid salsa score")
+            changes.append(total - partial)
+        ranked.append(dict(**row, mean_increase=mean(changes)))
+    verify(len(seen) == 34 * 33 and len(set(channels.values())) == 34, "Incomplete salsa scores")
+    return sorted(ranked, key=lambda r: (-r["mean_increase"], int(r["target_index"]),
+                                         int(r["source_index"])))
+
+
+def salsa_example(scores, example, errors):
+    ranked = salsa_ranking(scores)
+    top = ranked[0]
+    verify(len(example) == 2 and {r["fit"] for r in example} == {"1", "2"}, "Salsa fits")
+    for r in example:
+        verify((r["source"], r["target"]) == (top["source"], top["target"]), "Salsa selection")
+        fit = r["fit"]
+        values = {key: float(top[f"{key}_fit{fit}"]) for key in ("partial", "total")}
+        values["difference"] = values["total"] - values["partial"]
+        check_difference(values, {key: float(r[key]) for key in values}, errors)
+    return ranked
+
+
 def supporting_examples(root, data, output, errors):
     records = rows(root / "source_data/phase9_lorenz_formal_confirmation/data_seed_level_metrics.csv")
     expected = {x.pop("data_seed"): x for x in rows(data / "Lorenz_paired_effects.csv")}
@@ -214,9 +249,8 @@ def supporting_examples(root, data, output, errors):
     verify(not expected and len(result) == 5, "Lorenz systems")
     save(output / "Lorenz_paired_effects.csv", result)
     example = rows(data / "MoCap_salsa_example.csv")
-    for r in example:
-        check_difference({"change": float(r["total"]) - float(r["partial"])},
-                         {"change": float(r["difference"])}, errors)
+    ranked = salsa_example(rows(data / "MoCap_salsa_scores.csv"), example, errors)
+    save(output / "MoCap_salsa_ranking.csv", ranked)
     checks = rows(data / "alignment_checks.csv")
     seen = {(r["run"], r["point"], r["readout"]) for r in checks}
     verify(len(seen) == len(checks) == 44 and len(example) == 2, "Supporting tables")
@@ -225,6 +259,7 @@ def supporting_examples(root, data, output, errors):
         for obj in ("total", "partial"):
             verify((r["run"], r["point"], obj) in seen, r)
     return {"lorenz_systems": len(result), "mocap_score_pairs": len(example),
+            "mocap_candidates": len(ranked), "mocap_selected": ranked[0],
             "reported_alignment_rows": len(checks), **validate_diagnostics(data, checks)}
 
 

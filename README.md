@@ -58,6 +58,8 @@ python -m venv ../kbs-cpu
 
 This reconstructs the **138 model evaluations** on **18 VAR systems** and **39 paired comparisons** from the supplied predictions, targets and derivative scores. It needs neither a GPU nor a Git checkout. Look in the new output directory for the CSV tables and `validation.json`. Use a fresh output name on each invocation.
 
+The same command ranks [all 1,122 directed pairs in the salsa recording](source_data/continuations/MoCap_salsa_scores.csv) by the mean change from partial to total score across two TCN fits. The largest increase is for right-to-left tibial rotation. See `MoCap_salsa_ranking.csv` in the output directory for the full ranking.
+
 [All commands and dependencies](REPRODUCE.md) · [Experiment design](source_data/continuations/design.csv) · [Data dictionary](source_data/continuations/README.md) · [Optional training](code/experiments/continuations/)
 
 ## Figures and source data

@@ -47,8 +47,9 @@ also work when invoked by absolute path from an unrelated working directory.
   random innovations. It checks the training and test targets, recomputes the
   run metrics, then averages fits within each system before taking paired
   differences. It also checks the inputs to Figures 3 and 5, recalculates the
-  Lorenz contrasts from trajectory summaries and checks the MoCap differences
-  and alignment relations. It also summarizes the recorded derivative and
+  Lorenz contrasts from trajectory summaries and ranks all 1,122 off-diagonal
+  MoCap pairs. It verifies the selected direction and both scores for each fit
+  against the published example, checks alignment and summarizes the derivative and
   parameter checks. It does not retrain or derive new Jacobians
   from the archived networks.
 - `tests`: exercises the audit, model implementations and portable entry, including
@@ -112,7 +113,8 @@ The CPU lock must not be used as a CUDA environment.
 
 Run `results` for the published measurements. The output contains a table of
 run metrics, one row per paired system and metric, a summary table, and the
-Lorenz contrasts. The packaged VAR coefficients are used for reconstruction:
+Lorenz contrasts. The first row of `MoCap_salsa_ranking.csv` gives the selected
+direction in Section 6.1. The packaged VAR coefficients are used for reconstruction:
 single-precision eigenvalue calculations for the VAR(1) generator can differ
 between numerical libraries. The program reports the native coefficient
 difference separately, requires identical edge support, and checks that the

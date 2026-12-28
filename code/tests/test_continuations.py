@@ -10,13 +10,43 @@ import torch
 
 import phase8_coverage as coverage
 import phase8_gpu_runner as runner
+from experiments.continuations.analysis import rows, salsa_example, salsa_ranking
 from experiments.continuations.design import check, records, REPAIR, SCALES, SCHEDULE_HASH
 from experiments.continuations.training import make_handle, verify_parameters
 from experiments.continuations.readout import measure, Reference, lag_jacobians
 from experiments.continuations.series import original, continuation
 
-DESIGN = records(Path(__file__).resolve().parents[2] / "source_data/continuations")
+DATA = Path(__file__).resolve().parents[2] / "source_data/continuations"
+DESIGN = records(DATA)
 CTX = SimpleNamespace(coverage=coverage, runner=runner)
+
+
+def test_salsa_direction_and_mean_change():
+    scores = rows(DATA / "MoCap_salsa_scores.csv")
+    example = rows(DATA / "MoCap_salsa_example.csv")
+    ranked = salsa_example(scores[::-1], example, [])
+    assert len(ranked) == 1122
+    top = ranked[0]
+    assert (top["source"], top["target"]) == ("rtibia_rx", "ltibia_rx")
+    assert top["mean_increase"] == pytest.approx(0.2869008436327931, abs=1e-12)
+    assert top["mean_increase"] > ranked[1]["mean_increase"]
+    # A large decrease must not win. A larger increase must change the selection.
+    scores[0].update(partial_fit1="2", total_fit1="0")
+    assert salsa_ranking(scores)[0] == top
+    scores[0].update(partial_fit1="0", total_fit1="2")
+    with pytest.raises(ValueError, match="Salsa selection"):
+        salsa_example(scores, example, [])
+
+
+def test_salsa_requires_complete_directed_pairs():
+    scores = rows(DATA / "MoCap_salsa_scores.csv")
+    with pytest.raises(ValueError, match="Incomplete salsa"):
+        salsa_ranking(scores[:-1])
+    with pytest.raises(ValueError, match="Duplicate salsa"):
+        salsa_ranking(scores[:-1] + [scores[0]])
+    scores[0]["partial_fit2"] = "nan"
+    with pytest.raises(ValueError, match="Invalid salsa score"):
+        salsa_ranking(scores)
 
 
 def compare(report, key, a, b, atol, rtol):

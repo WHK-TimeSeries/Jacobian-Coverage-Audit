@@ -75,7 +75,7 @@
     },
     {
       "path": "code/experiments/continuations/analysis.py",
-      "publication_sha256": "f924f45b5313ad04a8946f07c4eeceabd692e78e7ad4fb61f32c66e9158af00e"
+      "publication_sha256": "6d10d6a683d2e812612287719771f706946343ee593669e7ce7517d343dad9f1"
     },
     {
       "path": "code/experiments/continuations/design.py",
@@ -331,7 +331,7 @@
     },
     {
       "path": "code/tests/test_continuations.py",
-      "publication_sha256": "28f98ace422b2db32669e303652dc02b0b5c79915424c6af15a8f1d49fb2e6da"
+      "publication_sha256": "d835b1bdbd8bdf220290094a72569f7f10a9e446e4be1a27f10019daf5fc1914"
     },
     {
       "path": "code/tests/test_jacobian_coverage_audit.py",
@@ -583,7 +583,7 @@
     },
     {
       "path": "README.md",
-      "publication_sha256": "578378a0de8c00fa2d2a5c9a36ad14f4a1a9566647d85c0e44ba3d3f7f47c185"
+      "publication_sha256": "21f46d06268ae40e261cbf6e5497a00cea122ddd36a18490b54d4b5be5bd6636"
     },
     {
       "path": "RELEASE.json",
@@ -591,7 +591,7 @@
     },
     {
       "path": "REPRODUCE.md",
-      "publication_sha256": "f7c07bf943ec29da29a87b2bf367c6a0d2984896ca6b8f713dbb840fdef69008"
+      "publication_sha256": "fc2da3785e405d21f9b306f46fdf0edc2a2c12620a8b83bd9ba352349c8e925a"
     },
     {
       "path": "reproduce.py",
@@ -1198,6 +1198,10 @@
       "publication_sha256": "e4dd6c6092715baa7c47133b388d7c0451769f91f1b9d24e6d507c5275a4032c"
     },
     {
+      "path": "source_data/continuations/MoCap_salsa_scores.csv",
+      "publication_sha256": "e15c07f4a6b26ca3db23afc36c4a4b4cdb37b322fa03e2b7fee61ad8843498ab"
+    },
+    {
       "path": "source_data/continuations/paired_effects.csv",
       "publication_sha256": "a27f2934d08f8c109da55d3cafec6b0b8edada7b6d8509bdb0d0340c043fd2bf"
     },
@@ -1207,7 +1211,7 @@
     },
     {
       "path": "source_data/continuations/README.md",
-      "publication_sha256": "7d8f061331a56e6c41029c9701eedabd40bcc591e621e6d65fac7910162bd02e"
+      "publication_sha256": "5573dc2770709379d611ebf910bb43b660ba4ea6fb9dadb2c42f81fb6cf66026"
     },
     {
       "path": "source_data/continuations/runs.csv",
