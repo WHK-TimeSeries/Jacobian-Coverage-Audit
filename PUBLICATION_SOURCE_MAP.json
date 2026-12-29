@@ -443,19 +443,19 @@
     },
     {
       "path": "manuscript_figures/Figure_2/data/illustrative_matrices.json",
-      "publication_sha256": "193ae8ae1e06f5c75a4268941470636016d8359dc5ed052301ce94f8ef8b0de4"
+      "publication_sha256": "8526f3776595a378e422ca1d1c27bceafbf6986a426a62379151bd640b82ee03"
     },
     {
       "path": "manuscript_figures/Figure_2/Figure_2.drawio",
-      "publication_sha256": "83a845fc7455815156ea16aaf5a9c63691da3d9d3edba03ae505f436a43542bf"
+      "publication_sha256": "8449989be0f09036157d1c5072b693aa2096b7f61d7d42fb0c9b175e29f5d263"
     },
     {
       "path": "manuscript_figures/Figure_2/Figure_2.pdf",
-      "publication_sha256": "5f03419457ce543896b224bf3a6403d96144b25567bc91aa9a785b91be5ffa9d"
+      "publication_sha256": "6cb25e2f53d2b74097e7f59ca1e5425494bd2728485ccbb19f76abc92a70e04d"
     },
     {
       "path": "manuscript_figures/Figure_2/Figure_2.png",
-      "publication_sha256": "f41d10e28a0f868f4534f67547c283f5068d5257ff837eb3112a14c5e1b31b58"
+      "publication_sha256": "226d9009766b53c42da221186b39b6c21c5d6acb97d236ad90475f71fb6c22bc"
     },
     {
       "path": "manuscript_figures/Figure_3/data/capacity_replication.csv",

@@ -1,6 +1,12 @@
 {
   "role": "Illustrative x-only concat audit, not empirical data or a graph-recovery result.",
-  "nominal_lag": "K (symbolic)",
+  "nominal_lag": "K (K = 3 in the timeline)",
+  "timeline_example": {
+    "retained_states": ["c[t-3]", "c[t-2]", "c[t-1]"],
+    "first_state_input_history": "x[0] through x[t-3]",
+    "derivative_window": "t-H through t-1",
+    "reset_recurrent_state_at_t_minus_H": false
+  },
   "Jx": [
     [
       0.8,
