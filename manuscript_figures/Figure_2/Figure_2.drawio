@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<mxfile host="Electron" modified="2026-12-29T05:52:13Z" version="30.3.6">
+<mxfile host="Electron" modified="2026-12-31T08:59:54Z" version="30.3.6">
   <diagram id="figure2-audit" name="Figure 2">
     <mxGraphModel page="0" grid="1" gridSize="10" math="0" guides="1" connect="1" arrows="1" fold="1" background="#ffffff">
       <root>
@@ -743,8 +743,12 @@
         <mxCell id="audit_flow_5" edge="1" parent="region_audit" source="audit_horizon" style="edgeStyle=none;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;endSize=7;strokeColor=#45454A;strokeWidth=2.1;dashed=0;endArrow=classic;exitX=0.5;exitY=0;entryX=0.5;entryY=1;startSize=7;shadow=0;strokeLineCap=round;strokeLineJoin=round;" target="audit_profile" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="detail_d_coordinates" edge="1" parent="1" source="audit_coordinates" style="edgeStyle=none;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;endSize=6;strokeColor=#777379;strokeWidth=1.9;dashed=0;endArrow=none;dashPattern=6 4;startSize=6;exitX=0;exitY=0.5;entryX=1;fixDash=1;startArrow=none;strokeLineCap=round;strokeLineJoin=round;entryY=0.6888;curved=0;" target="panel_d" value="">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="detail_d_coordinates" edge="1" parent="1" source="audit_coordinates" style="edgeStyle=none;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;endSize=6;strokeColor=#777379;strokeWidth=1.9;dashed=0;endArrow=none;dashPattern=6 4;startSize=6;exitX=0;exitY=0.5;entryX=1;fixDash=1;startArrow=none;strokeLineCap=round;strokeLineJoin=round;entryY=0.861888;curved=1;" target="panel_d" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="594" y="237" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="detail_a_upper" edge="1" parent="1" source="audit_input" style="edgeStyle=none;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;endSize=6;strokeColor=#777379;strokeWidth=1.9;dashed=0;endArrow=none;dashPattern=6 4;startSize=6;exitX=0;exitY=0.5;entryX=1;entryY=0.5;curved=1;fixDash=1;startArrow=none;strokeLineCap=round;strokeLineJoin=round;" target="panel_a" value="">
           <mxGeometry relative="1" as="geometry">
@@ -839,8 +843,12 @@
         <mxCell id="d_horizon" parent="region_d" style="shape=rectangle;html=1;whiteSpace=nowrap;strokeColor=none;fontFamily=Arial;fontSize=22;fontColor=#466F64;align=center;verticalAlign=middle;spacing=0;fontStyle=0;shadow=0;fillColor=#FFFFFF;" value="Derivative window H" vertex="1">
           <mxGeometry as="geometry" x="247" y="126" width="218" height="30" />
         </mxCell>
-        <mxCell id="detail_d_temporal" edge="1" parent="1" source="audit_horizon" style="edgeStyle=none;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;endSize=6;strokeColor=#777379;strokeWidth=1.9;dashed=0;endArrow=none;dashPattern=6 4;startSize=6;exitX=0;exitY=0.5;entryX=1;fixDash=1;startArrow=none;strokeLineCap=round;strokeLineJoin=round;curved=0;entryY=0.4021;" target="panel_d" value="">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="detail_d_temporal" edge="1" parent="1" source="audit_horizon" style="edgeStyle=none;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;endSize=6;strokeColor=#777379;strokeWidth=1.9;dashed=0;endArrow=none;dashPattern=6 4;startSize=6;exitX=0;exitY=0.5;entryX=1;fixDash=1;startArrow=none;strokeLineCap=round;strokeLineJoin=round;curved=1;entryY=0.227273;" target="panel_d" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="594" y="155" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
