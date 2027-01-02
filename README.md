@@ -1,6 +1,10 @@
 <h1 align="center">Jacobian Coverage Audits<br><sup>for Reliable Neural Granger&nbsp;Causality in&nbsp;Multivariate&nbsp;Time&nbsp;Series</sup></h1>
 
 <p align="center">
+  <a href="https://github.com/WHK-TimeSeries/Jacobian-Coverage-Audit/releases/download/v1.0.0/Code_and_Source_Data.zip"><strong>Download v1.0.0</strong></a> &nbsp;·&nbsp; Code and source data (ZIP, 13 MB)
+</p>
+
+<p align="center">
   <a href="#the-audit"><strong>Audit</strong></a> &nbsp;·&nbsp;
   <a href="#key-findings"><strong>Results</strong></a> &nbsp;·&nbsp;
   <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
