@@ -203,7 +203,7 @@ def main() -> None:
         )
     fig.savefig(
         ROOT / f"{BASE_NAME}.png",
-        dpi=600,
+        dpi=1200,
         bbox_inches="tight",
         pad_inches=0.035,
     )

@@ -85,5 +85,5 @@ fig.canvas.draw()
 for a in ax.flat:
     assert a.get_ylim()[0] <= a.dataLim.ymin+1e-7 and a.get_ylim()[1] >= a.dataLim.ymax-1e-7, (a.get_title(),a.get_ylim(),a.dataLim)
 for ext in ("pdf","svg","png"):
-    fig.savefig(out/(out.name+"."+ext), dpi=600, bbox_inches="tight", pad_inches=.045)
+    fig.savefig(out/(out.name+"."+ext), dpi=1200 if ext == "png" else 600, bbox_inches="tight", pad_inches=.045)
 plt.close(fig)

@@ -81,13 +81,17 @@ python -m venv ../kbs-figures
 ```
 
 The command copies Figure 3, Figure 4, Figure 5, and Figure D.1 directories
-to the output, removes only the copied exports, and executes their unchanged
-Python plotting scripts. It checks new PDF/PNG/SVG outputs, nonblank pixels,
+to the output, removes only the copied exports, and runs the plotting scripts.
+It checks new PDF/PNG/SVG outputs, nonblank pixels,
 and unchanged input CSVs. Figures 1 and 2 are conceptual; their editable sources
 are included but are not numerical regeneration targets. The README figure map
-relates the stable source-directory names to current manuscript numbers. Font substitution and
-PDF metadata can differ across operating systems; numerical source identity
-is checked separately from byte-for-byte PDF identity.
+relates the stable source-directory names to current manuscript numbers.
+
+The six PNGs are supplied at 1200 dpi. Figures 1 and 2 were exported from
+draw.io. The other four PNGs were rendered from the corresponding vector PDFs
+with `pdftocairo -png -singlefile -r 1200 input.pdf output`. The plotting
+scripts also write 1200 dpi PNGs directly. Fonts, antialiasing and pixel
+dimensions can differ slightly between renderers even with identical data.
 
 ## 4. Optional, expensive independent training
 

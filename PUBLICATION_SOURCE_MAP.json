@@ -439,7 +439,7 @@
     },
     {
       "path": "manuscript_figures/Figure_1/Figure_1.png",
-      "publication_sha256": "fe7408cad256b0fea0f51ebfc5747348b7bad47422e991a325fb25949ca68b26"
+      "publication_sha256": "754a7588b0f35031aee127ce99447299e8aecded91fb795c05708223ff89ada3"
     },
     {
       "path": "manuscript_figures/Figure_2/data/illustrative_matrices.json",
@@ -455,7 +455,7 @@
     },
     {
       "path": "manuscript_figures/Figure_2/Figure_2.png",
-      "publication_sha256": "f9e70ce8048964e4949b000261977234aaf579fbecc8e1e7bea7d1b5f0e1fa0b"
+      "publication_sha256": "4d92636ea68c271cbe25977fb6fcba1b60b837a2c6594515fcb975f6c0a60ad7"
     },
     {
       "path": "manuscript_figures/Figure_3/data/capacity_replication.csv",
@@ -479,7 +479,7 @@
     },
     {
       "path": "manuscript_figures/Figure_3/Figure_3.png",
-      "publication_sha256": "0e1122fb0de41e6e9c373437bc5ffe89a88223b4680daf035f6a797951981ffc"
+      "publication_sha256": "2bad7d8c72dda9ecd163857a007979fd4e839d3b98991c35e6bd7e6a0386003b"
     },
     {
       "path": "manuscript_figures/Figure_3/Figure_3.svg",
@@ -487,7 +487,7 @@
     },
     {
       "path": "manuscript_figures/Figure_3/plot.py",
-      "publication_sha256": "6d086f183cfec5e0c4de8ae8ad3314e8e91f639af7b24164cb286dd6c130b718"
+      "publication_sha256": "8f1f89b829b951c97b5b67a23602a430ab03ff45f805ca2fc766f9ba1a7223e4"
     },
     {
       "path": "manuscript_figures/Figure_4/data/stageb_architecture_summary.csv",
@@ -511,7 +511,7 @@
     },
     {
       "path": "manuscript_figures/Figure_4/Figure_4.png",
-      "publication_sha256": "351f44f1a2755ad940b695a10c88d5a663e9ad8ed3741289c61fe3fa3b9354a8"
+      "publication_sha256": "2bfbefce8c401cf77a0df18dc76d17a12c466b8bda71dfb856c6dc3c42068a77"
     },
     {
       "path": "manuscript_figures/Figure_4/Figure_4.svg",
@@ -519,7 +519,7 @@
     },
     {
       "path": "manuscript_figures/Figure_4/plot.py",
-      "publication_sha256": "e91fa42fe72c611d7b1a3939913b481e0d5db19d6c088b84dafe10bd32fe2a38"
+      "publication_sha256": "08aac18ec7c63a67dfee85a644dd4955e444685f5a51527dd843cb76b018a9f0"
     },
     {
       "path": "manuscript_figures/Figure_5/data/matched.csv",
@@ -535,7 +535,7 @@
     },
     {
       "path": "manuscript_figures/Figure_5/Figure_5.png",
-      "publication_sha256": "f783f09bab6f8ba85848b29a5f4a7908248b34a7650b55d918314f8b0927c8ef"
+      "publication_sha256": "9a89e8a32d1919cf7a0f40d5d1e7fd1695013d03cf54022296cef5e4abd0a507"
     },
     {
       "path": "manuscript_figures/Figure_5/Figure_5.svg",
@@ -543,7 +543,7 @@
     },
     {
       "path": "manuscript_figures/Figure_5/plot.py",
-      "publication_sha256": "1a411f80b54d2a832763e1a90436b5225c2c8fdfac4b991635b64964e3ebc93e"
+      "publication_sha256": "5344a0638f48189d3d7d712fc3ee62956d10ceaa750ba691f020f6f0754c8124"
     },
     {
       "path": "manuscript_figures/Supplementary_Figure_E1/data/semantic_audit.csv",
@@ -551,7 +551,7 @@
     },
     {
       "path": "manuscript_figures/Supplementary_Figure_E1/plot.py",
-      "publication_sha256": "0a81bf9e44bff475769ab3360a44db1e7737fb4448101f76a9225c39f5f6eefe"
+      "publication_sha256": "7acf085bb43268761907806e9e5551dcb7f38497b0b3c86c790c25c1266a22bd"
     },
     {
       "path": "manuscript_figures/Supplementary_Figure_E1/Supplementary_Figure_E1.pdf",
@@ -559,7 +559,7 @@
     },
     {
       "path": "manuscript_figures/Supplementary_Figure_E1/Supplementary_Figure_E1.png",
-      "publication_sha256": "21babe895caa7ca110955d862f2a21a307f4bdb412c32ea1e26c8bfc82d9da9e"
+      "publication_sha256": "059922989c0c16366a0f7d213748a3c8733b11fc2f4505c40ec33a784e89680a"
     },
     {
       "path": "manuscript_figures/Supplementary_Figure_E1/Supplementary_Figure_E1.svg",
@@ -591,7 +591,7 @@
     },
     {
       "path": "REPRODUCE.md",
-      "publication_sha256": "fc2da3785e405d21f9b306f46fdf0edc2a2c12620a8b83bd9ba352349c8e925a"
+      "publication_sha256": "72f21dd0cd5a9fea69d3102f9d1cdacfc019f011fe3cffbf281856dadfc14b1c"
     },
     {
       "path": "reproduce.py",
